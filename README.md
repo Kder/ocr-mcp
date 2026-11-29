@@ -43,6 +43,45 @@ their transitive dependencies. Torch, Transformers, EasyOCR, OpenCV, Diffusers,
 NumPy, FastAPI, Tesseract and Poppler are **not required** by this edition.
 PyMuPDF renders PDFs without a Poppler subprocess.
 
+### Windows with a local AMD GPU
+
+The Windows companion serves a local OvisOCR3 Hugging Face checkpoint through
+`/v1/models` and non-streaming `/v1/chat/completions`. It loads the model once
+and accepts one or two inline images. OCR-MCP uses the same document pipeline
+and tool profiles through its existing OpenAI-compatible adapter.
+
+Use a separate Python 3.12 environment with Windows ROCm PyTorch,
+`transformers==5.17.0` and Pillow for the GPU process. The tested combination
+uses the TheRock gfx1151 wheel
+`torch==2.12.0a0+rocm7.13.0a20260313`. The model directory should contain the
+OvisOCR3 `model.safetensors`, configuration and tokenizer.
+
+From the checkout in PowerShell:
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = Join-Path (Get-Location) '.venv-ocr-mcp'
+uv sync --frozen --no-dev
+New-Item -ItemType Directory -Path .\documents -Force | Out-Null
+
+$gpuPython = 'D:\path\to\rocm-venv\Scripts\python.exe'
+& $gpuPython -X utf8 .\scripts\serve_ovisocr3_windows.py `
+    --model-dir 'D:\Models\halogen\ovisocr3-custom' `
+    --mcp-python (Join-Path $env:UV_PROJECT_ENVIRONMENT 'Scripts\python.exe')
+```
+
+Connect the MCP client to `http://127.0.0.1:10859/mcp` and place its input
+documents under `./documents` or the configured `OCR_DOCUMENT_ROOT`.
+The launcher binds both services to loopback and configures the MCP child to
+use `http://127.0.0.1:8733/v1`. Set `--port` or `--mcp-port` to choose other
+ports. You can also omit `--mcp-python` and point a separately launched
+OCR-MCP instance to the model API using `OVISOCR3_BASE_URL`.
+
+For the optional fused kernels, install `triton-windows==3.7.1.post27`,
+`fla-core==0.6.0`, `flash-linear-attention==0.6.0`, and `einops` in the GPU
+environment and add `--fla`. Set `TRITON_CACHE_DIR` to reuse a warm cache from
+another OvisOCR3 run. Fresh input shapes can trigger Triton compilation. Set
+`OVISOCR3_TIMEOUT` in the MCP environment to suit your page sizes.
+
 ## Tools
 
 By default, only **`process_document`** and **`get_status`** are registered.
