@@ -82,6 +82,25 @@ environment and add `--fla`. Set `TRITON_CACHE_DIR` to reuse a warm cache from
 another OvisOCR3 run. Fresh input shapes can trigger Triton compilation. Set
 `OVISOCR3_TIMEOUT` in the MCP environment to suit your page sizes.
 
+#### Verify the Windows OCR stack
+
+With both services running, run the [PowerShell smoke test](scripts/Test-OcrMcp.ps1)
+from the checkout. Place a sample PDF or image containing legible text under
+`OCR_DOCUMENT_ROOT` (default: `./documents`), then run:
+
+```powershell
+.\scripts\Test-OcrMcp.ps1 -SourcePath 'scan.pdf' -Page 1 -ShowText
+```
+
+Relative paths start at `OCR_DOCUMENT_ROOT`. For a PDF, the script forces OCR on
+the selected page instead of reading embedded text. Pass `-ExpectedText 'Invoice'`
+to check a known text fragment, or `-McpPort` if you changed the MCP port.
+Recognized text is hidden unless you use `-ShowText`.
+
+The script reports the MCP handshake, upstream model availability, and OCR
+separately. Exit codes: `0` for success, `1` for handshake/tool discovery
+failure, `2` for upstream failure, and `3` for OCR failure.
+
 ## Tools
 
 By default, only **`process_document`** and **`get_status`** are registered.
