@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "paddleocr": {
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "D:\\Programs\\ocr-mcp\\deploy\\paddleocr-vl\\Start.ps1"
+      ]
+    }
+  }
+}

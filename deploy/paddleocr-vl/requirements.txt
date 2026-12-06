@@ -1,0 +1,5 @@
+# The PyPI MCP 0.8.5 release does not yet select the v1.8 pipeline.
+paddleocr-mcp[local-cpu] @ https://github.com/PaddlePaddle/PaddleOCR/archive/5cf92330404ea5860077b488557bdce2268e980e.zip#subdirectory=mcp_server
+paddleocr[doc-parser]==3.8.0
+paddlex==3.8.0
+paddlepaddle==3.3.1
