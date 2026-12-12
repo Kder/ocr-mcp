@@ -120,11 +120,15 @@ class OCRHandler(BaseHTTPRequestHandler):
 
     def send_json(self, status: HTTPStatus, data: dict) -> None:
         encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(status.value)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(encoded)))
-        self.end_headers()
-        self.wfile.write(encoded)
+        try:
+            self.send_response(status.value)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.end_headers()
+            self.wfile.write(encoded)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            self.close_connection = True
+            print("OvisOCR3 client disconnected before the response was delivered.", file=sys.stderr)
 
     def send_error_json(self, status: HTTPStatus, message: str) -> None:
         self.send_json(status, {"error": {"message": message}})
